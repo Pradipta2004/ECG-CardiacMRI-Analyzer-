@@ -1,0 +1,40 @@
+{
+    "patient_id": "PT_008",
+    "clinical_summary": [
+        "Physiological Screening Profile for Subject Assessment Log.",
+        "ECG tracing confirms normal sinus morphology architecture patterns.",
+        "The target resting heart rate evaluates strictly within healthy limits.",
+        "Global trace amplitudes scaled precisely to reference baseline standard.",
+        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
+        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
+        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+    ],
+    "shapes_annotations": [
+        {
+            "type": "circle",
+            "target_lead": "III",
+            "center_x_ms": 972,
+            "center_y_mv": 0.4,
+            "radius_ms": 90,
+            "label": "Finding A: Peak Vector Tracking"
+        },
+        {
+            "type": "rectangle",
+            "target_lead": "aVR",
+            "start_x_ms": 1085,
+            "end_x_ms": 1165,
+            "min_y_mv": -0.6968346770164751,
+            "max_y_mv": 2.0033996964223655,
+            "label": "Finding B: Ventricular Repolarization Zone"
+        },
+        {
+            "type": "rectangle",
+            "target_lead": "V1",
+            "start_x_ms": 1646,
+            "end_x_ms": 1726,
+            "min_y_mv": -0.6968346770164751,
+            "max_y_mv": 2.0033996964223655,
+            "label": "Finding C: Cycle Measurement"
+        }
+    ]
+}

@@ -1,0 +1,204 @@
+import json
+import os
+import numpy as np
+
+# Ensure clean directory structure
+os.makedirs("dataset", exist_ok=True)
+
+
+def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
+    total_samples = int(duration_sec * sampling_rate)
+    time_sec = np.linspace(0, duration_sec, total_samples)
+    time_ms = (time_sec * 1000).astype(int).tolist()
+
+    # Define the 10 distinct sets of geometric annotation profiles
+    # This ensures a completely different visual layout of shapes for each patient.
+    annotation_layouts = {
+        1: [("rectangle", "II"), ("circle", "V2"), ("line", "I")],
+        2: [("circle", "I"), ("circle", "II"), ("rectangle", "V5")],
+        3: [("rectangle", "III"), ("rectangle", "aVF"), ("line", "II")],
+        4: [("line", "I"), ("circle", "V1"), ("rectangle", "V4")],
+        5: [("rectangle", "V2"), ("rectangle", "V3"), ("circle", "II")],
+        6: [("circle", "aVL"), ("line", "I"), ("circle", "V6")],
+        7: [("rectangle", "II"), ("circle", "II"), ("line", "II")],
+        8: [("circle", "III"), ("rectangle", "aVR"), ("rectangle", "V1")],
+        9: [("line", "V5"), ("line", "V6"), ("circle", "I")],
+        10: [("rectangle", "I"), ("circle", "aVF"), ("rectangle", "V3")],
+    }
+
+    # Static 6-7 line clinical text block that remains completely unchanged for everyone
+    unchanged_clinical_summary = [
+        "Physiological Screening Profile for Subject Assessment Log.",
+        "ECG tracing confirms normal sinus morphology architecture patterns.",
+        "The target resting heart rate evaluates strictly within healthy limits.",
+        "Global trace amplitudes scaled precisely to reference baseline standard.",
+        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
+        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
+        "Impression: Normal standard 12-lead electrocardiogram profile configuration.",
+    ]
+
+    for p_id in range(1, 11):
+        np.random.seed(p_id + 350)  # Distinct seed for timing variations
+
+        # 1. Frequency & Timing Placement Variations
+        assigned_hr = 62 + (p_id * 3.0)
+        mean_rr = 60.0 / assigned_hr
+        timeline_offset = np.random.uniform(0.12, 0.38)
+
+        num_beats = int(duration_sec / mean_rr) + 3
+        rr_intervals = np.random.normal(mean_rr, 0.02, num_beats)
+        rr_intervals = np.clip(rr_intervals, 0.5, 1.1)
+        beat_times = np.cumsum(rr_intervals) - mean_rr + timeline_offset
+
+        amplitude_multiplier = np.random.uniform(0.85, 1.35)
+
+        # Base waveform shape settings
+        wave_params = {
+            "P": (-0.16, 0.035, 0.06, 0.08, 0.02),
+            "Q": (-0.02, 0.008, -0.15, 0.05, 0.06),
+            "R": (0.00, 0.009, 2.00, 2.40, -0.70),
+            "S": (0.02, 0.010, -0.50, -0.65, 0.80),
+            "T": (0.22, 0.055, 0.25, 0.35, -0.12),
+        }
+
+        # 2. Track beat landmarks dynamically on the timeline for precise annotation mapping
+        cardiac_vector = np.zeros((total_samples, 3))
+        r_peak_locations = []
+
+        for t_idx, t in enumerate(time_sec):
+            closest_beat_idx = np.argmin(np.abs(beat_times - t))
+            t_center = beat_times[closest_beat_idx]
+            current_rr = rr_intervals[
+                min(closest_beat_idx, len(rr_intervals) - 1)
+            ]
+
+            phase = (t - t_center) / current_rr
+            if phase > 0.5:
+                phase -= 1.0
+            elif phase < -0.5:
+                phase += 1.0
+
+            if abs(phase) < 0.002:
+                ms_val = int(t * 1000)
+                if not r_peak_locations or abs(ms_val - r_peak_locations[-1]) > 200:
+                    r_peak_locations.append(ms_val)
+
+            for wave, (mu, sigma, ax, ay, az) in wave_params.items():
+                gauss = np.exp(-0.5 * ((phase - mu) / sigma) ** 2)
+                cardiac_vector[t_idx, 0] += ax * gauss * amplitude_multiplier
+                cardiac_vector[t_idx, 1] += ay * gauss * amplitude_multiplier
+                cardiac_vector[t_idx, 2] += az * gauss * amplitude_multiplier
+
+        # Anatomical lead matrix projection
+        X, Y, Z = (
+            cardiac_vector[:, 0],
+            cardiac_vector[:, 1],
+            cardiac_vector[:, 2],
+        )
+        raw_leads = {
+            "I": X,
+            "II": 0.5 * X + 0.866 * Y,
+            "III": -0.5 * X + 0.866 * Y,
+            "aVR": -((X) + (0.5 * X + 0.866 * Y)) / 2.0,
+            "aVL": X - (0.5 * X + 0.866 * Y) / 2.0,
+            "aVF": (0.5 * X + 0.866 * Y) - X / 2.0,
+            "V1": -0.3 * X - 0.2 * Y + 0.9 * Z,
+            "V2": 0.1 * X + 0.1 * Y + 1.2 * Z,
+            "V3": 0.5 * X + 0.4 * Y + 0.9 * Z,
+            "V4": 0.8 * X + 0.6 * Y + 0.4 * Z,
+            "V5": 1.0 * X + 0.5 * Y + 0.0 * Z,
+            "V6": 0.9 * X + 0.3 * Y - 0.3 * Z,
+        }
+
+        # Generate smooth background artifact noise
+        low_freq_noise = np.zeros(total_samples)
+        for freq in [15, 25, 35]:
+            low_freq_noise += 0.05 * np.sin(
+                2 * np.pi * freq * time_sec + np.random.uniform(0, 2 * np.pi)
+            )
+        slow_drift = 0.10 * np.sin(2 * np.pi * 0.25 * time_sec)
+
+        ecg_payload = {}
+        for lead_name, clean_signal in raw_leads.items():
+            processed_signal = clean_signal + slow_drift + low_freq_noise
+            ecg_payload[lead_name] = {
+                "time_ms": time_ms,
+                "voltage_mv": np.round(processed_signal, 4).tolist(),
+            }
+
+        # 3. Dynamic Calculation of Coordinate Anchors for Shapes
+        # Ensure we don't index out of range if fewer beats exist
+        mark_1 = r_peak_locations[1] if len(r_peak_locations) > 1 else 1000
+        mark_2 = r_peak_locations[2] if len(r_peak_locations) > 2 else 1800
+        t_wave_offset = int(mean_rr * 1000 * 0.22)
+
+        shapes_list = []
+        layout_rules = annotation_layouts[p_id]
+
+        for idx, (shape_type, target_lead) in enumerate(layout_rules):
+            # Anchor shape #1 to the first R-peak, shape #2 to the T-wave, shape #3 to an R-R Interval line
+            if idx == 0:
+                anchor_x = mark_1
+                label_text = f"Finding A: Peak Vector Tracking"
+            elif idx == 1:
+                anchor_x = mark_1 + t_wave_offset
+                label_text = f"Finding B: Ventricular Repolarization Zone"
+            else:
+                anchor_x = mark_2
+                label_text = f"Finding C: Cycle Measurement"
+
+            if shape_type == "rectangle":
+                shapes_list.append(
+                    {
+                        "type": "rectangle",
+                        "target_lead": target_lead,
+                        "start_x_ms": anchor_x - 40,
+                        "end_x_ms": anchor_x + 40,
+                        "min_y_mv": -0.8 * amplitude_multiplier,
+                        "max_y_mv": 2.3 * amplitude_multiplier,
+                        "label": label_text,
+                    }
+                )
+            elif shape_type == "circle":
+                shapes_list.append(
+                    {
+                        "type": "circle",
+                        "target_lead": target_lead,
+                        "center_x_ms": anchor_x,
+                        "center_y_mv": 0.4,
+                        "radius_ms": 90,
+                        "label": label_text,
+                    }
+                )
+            elif shape_type == "line":
+                shapes_list.append(
+                    {
+                        "type": "line",
+                        "target_lead": target_lead,
+                        "start_x_ms": mark_1,
+                        "end_x_ms": mark_2,
+                        "y_level_mv": -0.7,
+                        "label": f"Finding C: R-R Duration ({mark_2 - mark_1}ms)",
+                    }
+                )
+
+        # Assemble the full metadata payload
+        metadata_payload = {
+            "patient_id": f"PT_{p_id:03d}",
+            "clinical_summary": unchanged_clinical_summary,  # Stays exactly identical for all 10 profiles
+            "shapes_annotations": shapes_list,
+        }
+
+        # Save files to disk
+        with open(f"dataset/patient_{p_id}.json", "w") as f:
+            json.dump(ecg_payload, f, indent=4)
+        with open(f"dataset/patient_{p_id}_metadata.json", "w") as f:
+            json.dump(metadata_payload, f, indent=4)
+
+    print(
+        "Successfully generated 10 patients. Each has exactly 3 distinct finding shapes, sharing identical clinical text!"
+    )
+
+
+if __name__ == "__main__":
+    generate_realistic_annotated_patients()
