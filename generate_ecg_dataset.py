@@ -14,16 +14,16 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
     # Define the 10 distinct sets of geometric annotation profiles
     # This ensures a completely different visual layout of shapes for each patient.
     annotation_layouts = {
-        1: [("rectangle", "II"), ("circle", "V2"), ("line", "I")],
-        2: [("circle", "I"), ("circle", "II"), ("rectangle", "V5")],
-        3: [("rectangle", "III"), ("rectangle", "aVF"), ("line", "II")],
-        4: [("line", "I"), ("circle", "V1"), ("rectangle", "V4")],
-        5: [("rectangle", "V2"), ("rectangle", "V3"), ("circle", "II")],
-        6: [("circle", "aVL"), ("line", "I"), ("circle", "V6")],
-        7: [("rectangle", "II"), ("circle", "II"), ("line", "II")],
-        8: [("circle", "III"), ("rectangle", "aVR"), ("rectangle", "V1")],
-        9: [("line", "V5"), ("line", "V6"), ("circle", "I")],
-        10: [("rectangle", "I"), ("circle", "aVF"), ("rectangle", "V3")],
+        1: [("rectangle", "II"), ("circle", "V2"), ("line", "I"), ("circle", "V5"), ("rectangle", "V6")],
+        2: [("circle", "I"), ("circle", "II"), ("rectangle", "V5"), ("line", "III"), ("circle", "aVF")],
+        3: [("rectangle", "III"), ("rectangle", "aVF"), ("line", "II"), ("circle", "V1"), ("rectangle", "V2")],
+        4: [("line", "I"), ("circle", "V1"), ("rectangle", "V4"), ("circle", "II"), ("line", "aVL")],
+        5: [("rectangle", "V2"), ("rectangle", "V3"), ("circle", "II"), ("line", "V5"), ("circle", "V6")],
+        6: [("circle", "aVL"), ("line", "I"), ("circle", "V6"), ("rectangle", "III"), ("circle", "aVF")],
+        7: [("rectangle", "II"), ("circle", "II"), ("line", "II"), ("circle", "V1"), ("rectangle", "V4")],
+        8: [("circle", "III"), ("rectangle", "aVR"), ("rectangle", "V1"), ("line", "II"), ("circle", "V5")],
+        9: [("line", "V5"), ("line", "V6"), ("circle", "I"), ("rectangle", "II"), ("circle", "V2")],
+        10: [("rectangle", "I"), ("circle", "aVF"), ("rectangle", "V3"), ("line", "II"), ("circle", "V6")],
     }
 
     # Static 6-7 line clinical text block that remains completely unchanged for everyone
@@ -136,26 +136,32 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
         layout_rules = annotation_layouts[p_id]
 
         for idx, (shape_type, target_lead) in enumerate(layout_rules):
-            # Anchor shape #1 to the first R-peak, shape #2 to the T-wave, shape #3 to an R-R Interval line
+            # Anchor shapes relative to beats
             if idx == 0:
                 anchor_x = mark_1
                 label_text = f"Finding A: Peak Vector Tracking"
             elif idx == 1:
                 anchor_x = mark_1 + t_wave_offset
                 label_text = f"Finding B: Ventricular Repolarization Zone"
-            else:
+            elif idx == 2:
                 anchor_x = mark_2
                 label_text = f"Finding C: Cycle Measurement"
+            elif idx == 3:
+                anchor_x = mark_2 + t_wave_offset
+                label_text = f"Finding D: Secondary Repolarization"
+            else:
+                anchor_x = mark_1 + int((mark_2 - mark_1)/2)
+                label_text = f"Finding E: Interval Midpoint Analysis"
 
             if shape_type == "rectangle":
                 shapes_list.append(
                     {
                         "type": "rectangle",
                         "target_lead": target_lead,
-                        "start_x_ms": anchor_x - 40,
-                        "end_x_ms": anchor_x + 40,
-                        "min_y_mv": -0.8 * amplitude_multiplier,
-                        "max_y_mv": 2.3 * amplitude_multiplier,
+                        "start_x_ms": anchor_x - 80,
+                        "end_x_ms": anchor_x + 80,
+                        "min_y_mv": -1.2 * amplitude_multiplier,
+                        "max_y_mv": 2.8 * amplitude_multiplier,
                         "label": label_text,
                     }
                 )
@@ -165,8 +171,8 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
                         "type": "circle",
                         "target_lead": target_lead,
                         "center_x_ms": anchor_x,
-                        "center_y_mv": 0.4,
-                        "radius_ms": 90,
+                        "center_y_mv": 0.5,
+                        "radius_ms": 140,
                         "label": label_text,
                     }
                 )
@@ -175,10 +181,10 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
                     {
                         "type": "line",
                         "target_lead": target_lead,
-                        "start_x_ms": mark_1,
-                        "end_x_ms": mark_2,
-                        "y_level_mv": -0.7,
-                        "label": f"Finding C: R-R Duration ({mark_2 - mark_1}ms)",
+                        "start_x_ms": anchor_x - 100,
+                        "end_x_ms": anchor_x + 100,
+                        "y_level_mv": -0.8,
+                        "label": label_text,
                     }
                 )
 
@@ -196,7 +202,7 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
             json.dump(metadata_payload, f, indent=4)
 
     print(
-        "Successfully generated 10 patients. Each has exactly 3 distinct finding shapes, sharing identical clinical text!"
+        "Successfully generated 10 patients. Each has exactly 5 distinct finding shapes, sharing identical clinical text!"
     )
 
 

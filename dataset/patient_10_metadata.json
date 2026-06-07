@@ -13,28 +13,44 @@
         {
             "type": "rectangle",
             "target_lead": "I",
-            "start_x_ms": 868,
-            "end_x_ms": 948,
-            "min_y_mv": -0.8930328484309045,
-            "max_y_mv": 2.5674694392388497,
+            "start_x_ms": 828,
+            "end_x_ms": 988,
+            "min_y_mv": -1.3395492726463565,
+            "max_y_mv": 3.125614969508165,
             "label": "Finding A: Peak Vector Tracking"
         },
         {
             "type": "circle",
             "target_lead": "aVF",
             "center_x_ms": 1051,
-            "center_y_mv": 0.4,
-            "radius_ms": 90,
+            "center_y_mv": 0.5,
+            "radius_ms": 140,
             "label": "Finding B: Ventricular Repolarization Zone"
         },
         {
             "type": "rectangle",
             "target_lead": "V3",
-            "start_x_ms": 1548,
-            "end_x_ms": 1628,
-            "min_y_mv": -0.8930328484309045,
-            "max_y_mv": 2.5674694392388497,
+            "start_x_ms": 1508,
+            "end_x_ms": 1668,
+            "min_y_mv": -1.3395492726463565,
+            "max_y_mv": 3.125614969508165,
             "label": "Finding C: Cycle Measurement"
+        },
+        {
+            "type": "line",
+            "target_lead": "II",
+            "start_x_ms": 1631,
+            "end_x_ms": 1831,
+            "y_level_mv": -0.8,
+            "label": "Finding D: Secondary Repolarization"
+        },
+        {
+            "type": "circle",
+            "target_lead": "V6",
+            "center_x_ms": 1248,
+            "center_y_mv": 0.5,
+            "radius_ms": 140,
+            "label": "Finding E: Interval Midpoint Analysis"
         }
     ]
 }

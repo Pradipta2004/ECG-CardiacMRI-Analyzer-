@@ -300,63 +300,102 @@ class MedicalECGApp:
     def plot_findings_slowly(self):
         """Plots the key findings one by one slowly."""
         if self.finding_index < len(self.all_shapes):
-            shape = self.all_shapes[self.finding_index]
-            lead_name = shape["target_lead"]
+            self.current_shape = self.all_shapes[self.finding_index]
+            self.shape_anim_frame = 0
+            self.shape_anim_max_frames = 15  # 15 frames = 750ms at 50ms/frame
             
+            lead_name = self.current_shape["target_lead"]
             if lead_name in self.lead_order:
                 i = self.lead_order.index(lead_name)
-                ax = self.axes[i]
+                self.current_ax = self.axes[i]
                 
-                # Clear-cut accent colors (Darker crimson for areas, vivid medical blue for metrics)
-                geom_color = "#c0392b" if shape["type"] != "line" else "#2980b9"
+                geom_color = "#c0392b" if self.current_shape["type"] != "line" else "#2980b9"
                 
-                # Text Passage Placement Strategy:
-                # By locking the Y coordinate to exactly -2.1, text strings sit below the lowest 
-                # grid boundary line, placing them completely outside the trace paths.
-                label_y_position = -2.1
-
-                if shape["type"] == "circle":
-                    circle = plt.Circle(
-                        (shape["center_x_ms"], shape["center_y_mv"]),
-                        shape["radius_ms"], color=geom_color, fill=False, linewidth=1.6, zorder=5
+                if self.current_shape["type"] == "circle":
+                    self.active_patch = plt.Circle(
+                        (self.current_shape["center_x_ms"], self.current_shape["center_y_mv"]),
+                        0, color=geom_color, fill=False, linewidth=2.5, zorder=5
                     )
-                    ax.add_patch(circle)
-                    ax.text(
-                        shape["center_x_ms"], label_y_position, f"↓ {shape['label']}",
-                        color="#2c3e50", fontsize=8.5, fontweight="bold", ha="center", va="top"
+                    self.current_ax.add_patch(self.active_patch)
+                elif self.current_shape["type"] == "rectangle":
+                    # Start from center with 0 width/height
+                    self.active_patch = plt.Rectangle(
+                        (self.current_shape["start_x_ms"] + (self.current_shape["end_x_ms"]-self.current_shape["start_x_ms"])/2, 
+                         self.current_shape["min_y_mv"] + (self.current_shape["max_y_mv"]-self.current_shape["min_y_mv"])/2),
+                        0, 0, color=geom_color, fill=False, linewidth=2.5, zorder=5
                     )
-
-                elif shape["type"] == "rectangle":
-                    width = shape["end_x_ms"] - shape["start_x_ms"]
-                    height = shape["max_y_mv"] - shape["min_y_mv"]
-                    rect = plt.Rectangle(
-                        (shape["start_x_ms"], shape["min_y_mv"]),
-                        width, height, color=geom_color, fill=False, linewidth=1.6, zorder=5
+                    self.current_ax.add_patch(self.active_patch)
+                elif self.current_shape["type"] == "line":
+                    self.active_patch, = self.current_ax.plot(
+                        [self.current_shape["start_x_ms"], self.current_shape["start_x_ms"]],
+                        [self.current_shape["y_level_mv"], self.current_shape["y_level_mv"]],
+                        color=geom_color, linewidth=3.0, marker="|", markersize=8, zorder=5
                     )
-                    ax.add_patch(rect)
-                    center_x = shape["start_x_ms"] + (width / 2)
-                    ax.text(
-                        center_x, label_y_position, f"↓ {shape['label']}",
-                        color="#2c3e50", fontsize=8.5, fontweight="bold", ha="center", va="top"
-                    )
-
-                elif shape["type"] == "line":
-                    ax.plot(
-                        [shape["start_x_ms"], shape["end_x_ms"]],
-                        [shape["y_level_mv"], shape["y_level_mv"]],
-                        color=geom_color, linewidth=2.0, marker="|", markersize=5, zorder=5
-                    )
-                    center_x = (shape["start_x_ms"] + shape["end_x_ms"]) / 2
-                    ax.text(
-                        center_x, label_y_position, f"↔ {shape['label']}",
-                        color="#2c3e50", fontsize=8.5, fontweight="bold", ha="center", va="top"
-                    )
-
-            self.canvas.draw()
-            self.finding_index += 1
-            self.animation_job = self.root.after(1000, self.plot_findings_slowly)
+                
+                self.animate_shape_drawing()
+            else:
+                self.finding_index += 1
+                self.animation_job = self.root.after(10, self.plot_findings_slowly)
         else:
             self.animation_job = None
+
+    def animate_shape_drawing(self):
+        self.shape_anim_frame += 1
+        progress = self.shape_anim_frame / self.shape_anim_max_frames
+        
+        # Smooth ease-out
+        ease_progress = 1.0 - (1.0 - progress) * (1.0 - progress)
+        
+        if self.current_shape["type"] == "circle":
+            self.active_patch.set_radius(self.current_shape["radius_ms"] * ease_progress)
+            
+        elif self.current_shape["type"] == "rectangle":
+            target_w = self.current_shape["end_x_ms"] - self.current_shape["start_x_ms"]
+            target_h = self.current_shape["max_y_mv"] - self.current_shape["min_y_mv"]
+            
+            cur_w = target_w * ease_progress
+            cur_h = target_h * ease_progress
+            
+            # Keep it centered as it grows
+            center_x = self.current_shape["start_x_ms"] + target_w / 2
+            center_y = self.current_shape["min_y_mv"] + target_h / 2
+            
+            self.active_patch.set_width(cur_w)
+            self.active_patch.set_height(cur_h)
+            self.active_patch.set_xy((center_x - cur_w/2, center_y - cur_h/2))
+            
+        elif self.current_shape["type"] == "line":
+            target_len = self.current_shape["end_x_ms"] - self.current_shape["start_x_ms"]
+            cur_len = target_len * ease_progress
+            self.active_patch.set_xdata([self.current_shape["start_x_ms"], self.current_shape["start_x_ms"] + cur_len])
+
+        self.canvas.draw_idle()
+        
+        if self.shape_anim_frame < self.shape_anim_max_frames:
+            self.animation_job = self.root.after(50, self.animate_shape_drawing)
+        else:
+            # Draw text label after shape is fully drawn
+            label_y_position = -2.1
+            if self.current_shape["type"] in ["circle", "rectangle"]:
+                if self.current_shape["type"] == "circle":
+                    center_x = self.current_shape["center_x_ms"]
+                else:
+                    center_x = self.current_shape["start_x_ms"] + (self.current_shape["end_x_ms"] - self.current_shape["start_x_ms"]) / 2
+                    
+                self.current_ax.text(
+                    center_x, label_y_position, f"↓ {self.current_shape['label']}",
+                    color="#2c3e50", fontsize=9.5, fontweight="bold", ha="center", va="top"
+                )
+            elif self.current_shape["type"] == "line":
+                center_x = (self.current_shape["start_x_ms"] + self.current_shape["end_x_ms"]) / 2
+                self.current_ax.text(
+                    center_x, label_y_position, f"↔ {self.current_shape['label']}",
+                    color="#2c3e50", fontsize=9.5, fontweight="bold", ha="center", va="top"
+                )
+            self.canvas.draw_idle()
+            
+            self.finding_index += 1
+            self.animation_job = self.root.after(800, self.plot_findings_slowly)
 
 
 if __name__ == "__main__":
