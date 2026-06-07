@@ -23,6 +23,8 @@ class MedicalECGApp:
             "V1", "V2", "V3", "V4", "V5", "V6"
         ]
 
+        self.current_view = "graph"
+
         # Animation tracking states
         self.animation_job = None
         self.current_frame = 0
@@ -33,8 +35,9 @@ class MedicalECGApp:
         self.setup_styles()
         self.create_layout()
 
-        # Load initial patient profile
-        self.load_patient_data(1)
+        # Show empty placeholder
+        self.placeholder_label = tk.Label(self.chart_frame, text="Please Upload an ECG JSON to Begin Analysis", bg="#ffffff", fg="#7f8c8d", font=("Helvetica", 16))
+        self.placeholder_label.pack(expand=True)
 
     def setup_styles(self):
         """Initializes white/light card panel styles for a medical suite layout."""
@@ -66,114 +69,185 @@ class MedicalECGApp:
         # FIXED: Changed py=15 to pady=15 to completely eliminate the TclError
         title_label.pack(side=tk.LEFT, pady=15)
 
+        self.upload_btn = ttk.Button(header, text="Upload ECG JSON", command=self.upload_json)
+        self.upload_btn.pack(side=tk.RIGHT, padx=10, pady=15)
+
+        self.csv_btn = ttk.Button(header, text="Download CSV", command=self.download_csv, state=tk.DISABLED)
+        self.csv_btn.pack(side=tk.RIGHT, padx=10, pady=15)
+        
+        self.pdf_btn = ttk.Button(header, text="Export PDF", command=self.export_pdf, state=tk.DISABLED)
+        self.pdf_btn.pack(side=tk.RIGHT, padx=10, pady=15)
+
+        self.tabular_btn = ttk.Button(header, text="View Tabular", command=self.toggle_view, state=tk.DISABLED)
+        self.tabular_btn.pack(side=tk.RIGHT, padx=10, pady=15)
+
         main_container = tk.Frame(self.root, bg="#f8f9fa")
         main_container.pack(fill=tk.BOTH, expand=True, side=tk.TOP)
 
-        # Left Grid Section (75% Width)
+        # Full Width Chart Section
         self.chart_frame = tk.Frame(main_container, bg="#ffffff")
         self.chart_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=15, pady=15)
 
-        # Right Summary Panel (25% Width)
-        self.sidebar_frame = ttk.Frame(main_container, style="TFrame", width=360)
-        self.sidebar_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(0, 15), pady=15)
-        self.sidebar_frame.pack_propagate(False)
+        # Tabular Section (Hidden by default)
+        self.tabular_frame = tk.Frame(main_container, bg="#ffffff")
+        self.create_tabular_view()
 
-        # Patient Selector Box
-        selector_card = ttk.Frame(self.sidebar_frame, style="Card.TFrame")
-        selector_card.pack(fill=tk.X, padx=15, pady=15, ipady=5)
+    def create_tabular_view(self):
+        # Top bar with technical blinking boxes
+        tech_bar = tk.Frame(self.tabular_frame, bg="#2c3e50", height=40)
+        tech_bar.pack(fill=tk.X, side=tk.TOP)
+        
+        tk.Label(tech_bar, text="DATA STREAM: ACTIVE", fg="#2ecc71", bg="#2c3e50", font=("Consolas", 12, "bold")).pack(side=tk.LEFT, padx=15, pady=8)
+        
+        self.blinker_canvas = tk.Canvas(tech_bar, bg="#2c3e50", width=100, height=20, highlightthickness=0)
+        self.blinker_canvas.pack(side=tk.RIGHT, padx=15, pady=10)
+        self.blinkers = []
+        for i in range(5):
+            rect = self.blinker_canvas.create_rectangle(i*20, 5, i*20+15, 15, fill="#34495e", outline="#34495e")
+            self.blinkers.append(rect)
+            
+        self.blink_technical_boxes()
 
-        sel_title = ttk.Label(selector_card, text="PATIENT PROFILE SELECTION", style="Header.TLabel")
-        sel_title.pack(anchor=tk.W, padx=12, pady=(8, 2))
+        # Treeview for Data
+        columns = ("Time_ms", *self.lead_order)
+        self.tree = ttk.Treeview(self.tabular_frame, columns=columns, show="headings")
+        self.tree.heading("Time_ms", text="Time (ms)")
+        self.tree.column("Time_ms", width=100, anchor=tk.CENTER)
+        for lead in self.lead_order:
+            self.tree.heading(lead, text=lead)
+            self.tree.column(lead, width=80, anchor=tk.CENTER)
+            
+        # Scrollbar
+        scrollbar = ttk.Scrollbar(self.tabular_frame, orient=tk.VERTICAL, command=self.tree.yview)
+        self.tree.configure(yscrollcommand=scrollbar.set)
+        
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        available_patients = []
-        if os.path.exists("dataset"):
-            available_patients = sorted([
-                int(f.split("_")[1].split(".")[0])
-                for f in os.listdir("dataset")
-                if f.startswith("patient_") and f.endswith(".json")
-            ])
+    def blink_technical_boxes(self):
+        import random
+        for rect in self.blinkers:
+            if random.random() > 0.5:
+                self.blinker_canvas.itemconfig(rect, fill="#2ecc71")
+            else:
+                self.blinker_canvas.itemconfig(rect, fill="#34495e")
+        self.root.after(300, self.blink_technical_boxes)
 
-        if not available_patients:
-            available_patients = list(range(1, 11))
+    def toggle_view(self):
+        if self.current_view == "graph":
+            self.current_view = "tabular"
+            self.tabular_btn.config(text="View Graph")
+            self.pdf_btn.config(state=tk.DISABLED)
+            self.chart_frame.pack_forget()
+            self.tabular_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=15, pady=15)
+            self.populate_tabular_data()
+        else:
+            self.current_view = "graph"
+            self.tabular_btn.config(text="View Tabular")
+            self.pdf_btn.config(state=tk.NORMAL)
+            self.tabular_frame.pack_forget()
+            self.chart_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=15, pady=15)
 
-        self.patient_combo = ttk.Combobox(
-            selector_card,
-            values=[f"Patient {idx:02d}" for idx in available_patients],
-            state="readonly",
-            font=("Helvetica", 10),
+    def populate_tabular_data(self):
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+            
+        if not hasattr(self, 'ecg_data') or not self.ecg_data:
+            return
+            
+        time_arr = self.ecg_data["I"]["time_ms"]
+        data_rows = []
+        for i in range(len(time_arr)):
+            row = [time_arr[i]]
+            for lead in self.lead_order:
+                row.append(self.ecg_data[lead]["voltage_mv"][i])
+            data_rows.append(row)
+            
+        for r in data_rows:
+            self.tree.insert("", tk.END, values=r)
+
+    def download_csv(self):
+        if not hasattr(self, 'ecg_data') or not self.ecg_data:
+            return
+            
+        from tkinter import filedialog
+        import csv
+        filepath = filedialog.asksaveasfilename(
+            defaultextension=".csv",
+            filetypes=[("CSV files", "*.csv")],
+            title="Save ECG Data"
         )
-        self.patient_combo.current(0)
-        self.patient_combo.pack(fill=tk.X, padx=12, pady=8)
-        self.patient_combo.bind(
-            "<<ComboboxSelected>>",
-            lambda e: self.load_patient_data(int(self.patient_combo.get().split()[1])),
+        if filepath:
+            try:
+                with open(filepath, 'w', newline='') as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["Time_ms"] + self.lead_order)
+                    time_arr = self.ecg_data["I"]["time_ms"]
+                    for i in range(len(time_arr)):
+                        row = [time_arr[i]]
+                        for lead in self.lead_order:
+                            row.append(self.ecg_data[lead]["voltage_mv"][i])
+                        writer.writerow(row)
+                import tkinter.messagebox as messagebox
+                messagebox.showinfo("Success", "CSV file saved successfully!")
+            except Exception as e:
+                import tkinter.messagebox as messagebox
+                messagebox.showerror("Error", f"Failed to save CSV:\n{str(e)}")
+
+    def export_pdf(self):
+        if not hasattr(self, 'fig'):
+            return
+            
+        from tkinter import filedialog
+        import tkinter.messagebox as messagebox
+        
+        filepath = filedialog.asksaveasfilename(
+            defaultextension=".pdf",
+            filetypes=[("PDF files", "*.pdf")],
+            title="Export Graph as PDF"
         )
+        if filepath:
+            try:
+                self.fig.savefig(filepath, format='pdf', bbox_inches='tight')
+                messagebox.showinfo("Success", "Graph successfully exported as PDF!")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to export PDF:\n{str(e)}")
 
-        # Clinical Observation Log Box
-        summary_card = ttk.Frame(self.sidebar_frame, style="Card.TFrame")
-        summary_card.pack(fill=tk.BOTH, expand=True, padx=15, pady=(0, 15))
-
-        sum_title = ttk.Label(summary_card, text="CLINICAL OBSERVATIONS LOG", style="Header.TLabel")
-        sum_title.pack(anchor=tk.W, padx=12, pady=12)
-
-        self.summary_text_box = tk.Text(
-            summary_card,
-            wrap=tk.WORD,
-            bg="#f8f9fa",
-            fg="#2c3e50",
-            font=("Consolas", 11),  # Using safe whole integer font size
-            relief="solid",
-            borderwidth=1,
-            padx=12,
-            pady=12,
-            state=tk.DISABLED,
+    def upload_json(self):
+        from tkinter import filedialog
+        import tkinter.messagebox as messagebox
+        filepath = filedialog.askopenfilename(
+            title="Select ECG JSON File",
+            filetypes=(("JSON Files", "*.json"), ("All Files", "*.*"))
         )
-        self.summary_text_box.pack(fill=tk.BOTH, expand=True, padx=12, pady=12)
-
-    def load_patient_data(self, patient_number):
-        """Loads dataset and prepares the chart canvas for animation."""
-        if self.animation_job:
-            self.root.after_cancel(self.animation_job)
-            self.animation_job = None
-
-        ecg_path = f"dataset/patient_{patient_number}.json"
-        meta_path = f"dataset/patient_{patient_number}_metadata.json"
+        if not filepath:
+            return
 
         try:
-            with open(ecg_path, "r") as f:
+            with open(filepath, "r") as f:
                 self.ecg_data = json.load(f)
-            with open(meta_path, "r") as f:
-                self.meta_data = json.load(f)
-
-            self.update_summary_panel()
             
-            # Start clean 6-second sweep animation cycle
+            # Look for metadata file
+            meta_path = filepath.replace(".json", "_metadata.json")
+            if os.path.exists(meta_path):
+                with open(meta_path, "r") as f:
+                    self.meta_data = json.load(f)
+            else:
+                self.meta_data = {"patient_id": "Unknown", "clinical_summary": [], "shapes_annotations": []}
+            
+            if self.animation_job:
+                self.root.after_cancel(self.animation_job)
+                self.animation_job = None
+
+            self.tabular_btn.config(state=tk.NORMAL)
+            self.csv_btn.config(state=tk.NORMAL)
+            self.pdf_btn.config(state=tk.NORMAL)
+
             self.current_frame = 0
             self.init_ecg_chart_canvas()
             self.animate_sweep()
-
-        except FileNotFoundError:
-            self.summary_text_box.config(state=tk.NORMAL)
-            self.summary_text_box.delete("1.0", tk.END)
-            self.summary_text_box.insert(
-                tk.END,
-                f"Error: Target dataset files missing for Patient #{patient_number}.\n\nPlease check your dataset directory path.",
-            )
-            self.summary_text_box.config(state=tk.DISABLED)
-
-    def update_summary_panel(self):
-        """Updates text observations without disrupting rendering loops."""
-        self.summary_text_box.config(state=tk.NORMAL)
-        self.summary_text_box.delete("1.0", tk.END)
-
-        header_info = f"PATIENT IDENTITY: {self.meta_data['patient_id']}\n"
-        header_info += "=" * 36 + "\n\n"
-        self.summary_text_box.insert(tk.END, header_info)
-
-        for line in self.meta_data["clinical_summary"]:
-            self.summary_text_box.insert(tk.END, f"• {line}\n\n")
-
-        self.summary_text_box.config(state=tk.DISABLED)
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load ECG JSON:\n{str(e)}")
 
     def init_ecg_chart_canvas(self):
         """Sets up empty axes with clinical grids ready to receive animated lines."""
@@ -253,44 +327,51 @@ class MedicalECGApp:
             self.start_ai_analysis()
 
     def start_ai_analysis(self):
-        """Shows a Generative AI type loading animation for 5 seconds."""
+        """Shows a simple circular loading animation for 5 seconds."""
         self.ai_frames = 50  # 5 seconds at 100ms per frame
         self.current_ai_frame = 0
         
-        self.ai_text = self.fig.text(
-            0.5, 0.5, "GENERATIVE AI MODEL\nInitializing...",
-            ha="center", va="center", fontsize=22, fontweight="bold",
-            color="#8e44ad", alpha=0.9,
-            bbox=dict(facecolor='#ffffff', alpha=0.85, edgecolor='#8e44ad', boxstyle='round,pad=1', linewidth=2)
-        )
+        # Create a white background box
+        self.loading_bg = self.fig.text(0.5, 0.5, " " * 30 + "\n" * 5, ha="center", va="center",
+                                        bbox=dict(facecolor='#ffffff', edgecolor='#3498db', boxstyle='round,pad=2', linewidth=2), zorder=10)
+                                        
+        # Create 8 dots in a circle
+        self.loading_dots = []
+        radius_x = 0.03
+        radius_y = 0.05
+        center_x, center_y = 0.5, 0.5
+        for i in range(8):
+            angle = i * (2 * np.pi / 8)
+            x = center_x + radius_x * np.cos(angle)
+            y = center_y + radius_y * np.sin(angle)
+            dot = self.fig.text(x, y, "●", ha="center", va="center", fontsize=28, color="#3498db", alpha=0.2, zorder=11)
+            self.loading_dots.append(dot)
+            
         self.canvas.draw_idle()
-        
         self.animate_ai_loading()
 
     def animate_ai_loading(self):
-        """Generative AI loading animation loop."""
+        """Simple circular loading animation loop."""
         self.current_ai_frame += 1
         
-        dots = "." * (self.current_ai_frame % 4)
-        phases = [
-            "Extracting Temporal Features",
-            "Running Deep Neural Networks",
-            "Cross-referencing Pathologies",
-            "Synthesizing Diagnostic Insights"
-        ]
-        current_phase = phases[(self.current_ai_frame // 12) % len(phases)]
+        # Highlight dots in a circular pattern
+        active_idx = self.current_ai_frame % 8
+        for i, dot in enumerate(self.loading_dots):
+            if i == active_idx:
+                dot.set_alpha(1.0)
+            else:
+                # Fade out other dots
+                current_alpha = dot.get_alpha()
+                dot.set_alpha(max(0.1, current_alpha - 0.25))
         
-        self.ai_text.set_text(f"GENERATIVE AI MODEL\n{current_phase}{dots}")
-        
-        # Pulse alpha for a breathing effect
-        alpha = 0.5 + 0.4 * np.sin(self.current_ai_frame * 0.4)
-        self.ai_text.set_alpha(abs(alpha))
         self.canvas.draw_idle()
         
         if self.current_ai_frame < self.ai_frames:
             self.animation_job = self.root.after(100, self.animate_ai_loading)
         else:
-            self.ai_text.remove()
+            self.loading_bg.remove()
+            for dot in self.loading_dots:
+                dot.remove()
             self.canvas.draw_idle()
             
             self.finding_index = 0
@@ -312,12 +393,19 @@ class MedicalECGApp:
                 geom_color = "#c0392b" if self.current_shape["type"] != "line" else "#2980b9"
                 
                 if self.current_shape["type"] == "circle":
-                    self.active_patch = plt.Circle(
+                    from matplotlib.patches import Ellipse
+                    self.active_patch = Ellipse(
                         (self.current_shape["center_x_ms"], self.current_shape["center_y_mv"]),
-                        0, color=geom_color, fill=False, linewidth=2.5, zorder=5
+                        width=0, height=0, color=geom_color, fill=False, linewidth=2.5, zorder=5
                     )
                     self.current_ax.add_patch(self.active_patch)
                 elif self.current_shape["type"] == "rectangle":
+                    # Clamp the Y bounds to stay within the lead
+                    min_y = max(-1.6, self.current_shape["min_y_mv"])
+                    max_y = min(2.3, self.current_shape["max_y_mv"])
+                    self.current_shape["min_y_mv"] = min_y
+                    self.current_shape["max_y_mv"] = max_y
+                    
                     # Start from center with 0 width/height
                     self.active_patch = plt.Rectangle(
                         (self.current_shape["start_x_ms"] + (self.current_shape["end_x_ms"]-self.current_shape["start_x_ms"])/2, 
@@ -347,7 +435,8 @@ class MedicalECGApp:
         ease_progress = 1.0 - (1.0 - progress) * (1.0 - progress)
         
         if self.current_shape["type"] == "circle":
-            self.active_patch.set_radius(self.current_shape["radius_ms"] * ease_progress)
+            self.active_patch.set_width(self.current_shape["radius_ms"] * 2 * ease_progress)
+            self.active_patch.set_height(3.5 * ease_progress)
             
         elif self.current_shape["type"] == "rectangle":
             target_w = self.current_shape["end_x_ms"] - self.current_shape["start_x_ms"]
