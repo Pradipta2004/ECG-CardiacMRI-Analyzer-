@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_002",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Evidence of first-degree atrioventricular (AV) block.",
+        "Prolonged PR interval observed consistently across all leads.",
+        "Otherwise stable baseline."
     ],
     "shapes_annotations": [
         {
@@ -16,7 +12,7 @@
             "center_x_ms": 1204,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Prolonged PR Interval (>200ms)"
         },
         {
             "type": "circle",
@@ -24,7 +20,7 @@
             "center_x_ms": 1398,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Delayed AV Conduction"
         },
         {
             "type": "rectangle",
@@ -33,7 +29,7 @@
             "end_x_ms": 2160,
             "min_y_mv": -1.342675258922861,
             "max_y_mv": 3.132908937486676,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Normal QRS Complex"
         },
         {
             "type": "line",
@@ -41,7 +37,7 @@
             "start_x_ms": 2174,
             "end_x_ms": 2374,
             "y_level_mv": -0.8,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Stable ST Segment"
         },
         {
             "type": "circle",
@@ -49,7 +45,7 @@
             "center_x_ms": 1642,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "T-wave within normal limits"
         }
     ]
 }

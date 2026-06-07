@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_007",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Premature ventricular contractions (PVCs) detected.",
+        "Intermittent wide QRS complexes without preceding P-waves.",
+        "Discordant ST-T segments observed."
     ],
     "shapes_annotations": [
         {
@@ -17,7 +13,7 @@
             "end_x_ms": 1114,
             "min_y_mv": -1.1122428052539899,
             "max_y_mv": 2.5952332122593096,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Premature Wide QRS Complex"
         },
         {
             "type": "circle",
@@ -25,7 +21,7 @@
             "center_x_ms": 1193,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Absent Preceding P-wave"
         },
         {
             "type": "line",
@@ -33,7 +29,7 @@
             "start_x_ms": 1678,
             "end_x_ms": 1878,
             "y_level_mv": -0.8,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Compensatory Pause"
         },
         {
             "type": "circle",
@@ -41,7 +37,7 @@
             "center_x_ms": 1937,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Discordant ST-T wave"
         },
         {
             "type": "rectangle",
@@ -50,7 +46,7 @@
             "end_x_ms": 1486,
             "min_y_mv": -1.1122428052539899,
             "max_y_mv": 2.5952332122593096,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Underlying Sinus Rhythm"
         }
     ]
 }

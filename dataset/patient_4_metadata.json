@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_004",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Findings suggestive of left bundle branch block (LBBB).",
+        "Widened QRS complex present in lateral leads.",
+        "QRS duration exceeds 120ms."
     ],
     "shapes_annotations": [
         {
@@ -16,7 +12,7 @@
             "start_x_ms": 1062,
             "end_x_ms": 1262,
             "y_level_mv": -0.8,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Widened QRS Complex (>120ms)"
         },
         {
             "type": "circle",
@@ -24,7 +20,7 @@
             "center_x_ms": 1340,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Notched R-wave in Lateral Leads"
         },
         {
             "type": "rectangle",
@@ -33,7 +29,7 @@
             "end_x_ms": 2064,
             "min_y_mv": -1.1816073696641611,
             "max_y_mv": 2.757083862549709,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Absent Q-waves in I, V5, V6"
         },
         {
             "type": "circle",
@@ -41,7 +37,7 @@
             "center_x_ms": 2162,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Secondary ST-T changes"
         },
         {
             "type": "line",
@@ -49,7 +45,7 @@
             "start_x_ms": 1473,
             "end_x_ms": 1673,
             "y_level_mv": -0.8,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Prolonged Ventricular Activation Time"
         }
     ]
 }

@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_006",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Normal Sinus Rhythm.",
+        "All conditions are ok.",
+        "No pathological findings detected."
     ],
     "shapes_annotations": [
         {
@@ -16,7 +12,7 @@
             "center_x_ms": 994,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Normal P-wave Axis"
         },
         {
             "type": "line",
@@ -24,7 +20,7 @@
             "start_x_ms": 1059,
             "end_x_ms": 1259,
             "y_level_mv": -0.8,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Normal PR Interval (120-200ms)"
         },
         {
             "type": "circle",
@@ -32,7 +28,7 @@
             "center_x_ms": 1702,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Normal QRS Duration (<120ms)"
         },
         {
             "type": "rectangle",
@@ -41,7 +37,7 @@
             "end_x_ms": 1947,
             "min_y_mv": -1.227741782392833,
             "max_y_mv": 2.864730825583277,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Isoelectric ST Segment"
         },
         {
             "type": "circle",
@@ -49,7 +45,7 @@
             "center_x_ms": 1348,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Normal Ventricular Repolarization"
         }
     ]
 }

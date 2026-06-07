@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_009",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Signs of left ventricular hypertrophy (LVH).",
+        "Increased voltage criteria in precordial leads.",
+        "Left axis deviation and strain pattern noted."
     ],
     "shapes_annotations": [
         {
@@ -16,7 +12,7 @@
             "start_x_ms": 922,
             "end_x_ms": 1122,
             "y_level_mv": -0.8,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Deep S-wave in V1/V2"
         },
         {
             "type": "line",
@@ -24,7 +20,7 @@
             "start_x_ms": 1070,
             "end_x_ms": 1270,
             "y_level_mv": -0.8,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Tall R-wave in V5/V6"
         },
         {
             "type": "circle",
@@ -32,7 +28,7 @@
             "center_x_ms": 1662,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Left Axis Deviation"
         },
         {
             "type": "rectangle",
@@ -41,7 +37,7 @@
             "end_x_ms": 1890,
             "min_y_mv": -1.4009317002098973,
             "max_y_mv": 3.268840633823094,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Repolarization Abnormalities (Strain)"
         },
         {
             "type": "circle",
@@ -49,7 +45,7 @@
             "center_x_ms": 1342,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Left Atrial Enlargement Pattern"
         }
     ]
 }

@@ -26,16 +26,48 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
         10: [("rectangle", "I"), ("circle", "aVF"), ("rectangle", "V3"), ("line", "II"), ("circle", "V6")],
     }
 
-    # Static 6-7 line clinical text block that remains completely unchanged for everyone
-    unchanged_clinical_summary = [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration.",
-    ]
+    patient_findings = {
+        1: {
+            "summary": ["Patient presents with signs of early stage atrial fibrillation.", "P-waves show mild inconsistency.", "Ventricular rate is slightly irregular."],
+            "labels": ["Inconsistent P-wave Morphology", "Variable PR Interval", "Irregular RR Interval", "Slight ST Segment Depression", "Non-specific T-wave changes"]
+        },
+        2: {
+            "summary": ["Evidence of first-degree atrioventricular (AV) block.", "Prolonged PR interval observed consistently across all leads.", "Otherwise stable baseline."],
+            "labels": ["Prolonged PR Interval (>200ms)", "Delayed AV Conduction", "Normal QRS Complex", "Stable ST Segment", "T-wave within normal limits"]
+        },
+        3: {
+            "summary": ["Normal Sinus Rhythm.", "All conditions are ok.", "No pathological findings detected."],
+            "labels": ["Normal P-wave Axis", "Normal PR Interval (120-200ms)", "Normal QRS Duration (<120ms)", "Isoelectric ST Segment", "Normal Ventricular Repolarization"]
+        },
+        4: {
+            "summary": ["Findings suggestive of left bundle branch block (LBBB).", "Widened QRS complex present in lateral leads.", "QRS duration exceeds 120ms."],
+            "labels": ["Widened QRS Complex (>120ms)", "Notched R-wave in Lateral Leads", "Absent Q-waves in I, V5, V6", "Secondary ST-T changes", "Prolonged Ventricular Activation Time"]
+        },
+        5: {
+            "summary": ["Possible anterior myocardial ischemia.", "Noticeable ST-segment elevation in precordial leads V2-V4.", "Requires immediate clinical correlation."],
+            "labels": ["ST-Segment Elevation (V2-V4)", "Hyperacute T-waves", "Loss of R-wave progression", "J-point elevation", "Ischemic Injury Current"]
+        },
+        6: {
+            "summary": ["Normal Sinus Rhythm.", "All conditions are ok.", "No pathological findings detected."],
+            "labels": ["Normal P-wave Axis", "Normal PR Interval (120-200ms)", "Normal QRS Duration (<120ms)", "Isoelectric ST Segment", "Normal Ventricular Repolarization"]
+        },
+        7: {
+            "summary": ["Premature ventricular contractions (PVCs) detected.", "Intermittent wide QRS complexes without preceding P-waves.", "Discordant ST-T segments observed."],
+            "labels": ["Premature Wide QRS Complex", "Absent Preceding P-wave", "Compensatory Pause", "Discordant ST-T wave", "Underlying Sinus Rhythm"]
+        },
+        8: {
+            "summary": ["Right bundle branch block (RBBB) pattern observed.", "RSR' pattern in lead V1 with widened QRS.", "Delayed right ventricular depolarization."],
+            "labels": ["RSR' Pattern in V1", "Slurred S-wave in Lead I and V6", "QRS Duration > 120ms", "Secondary T-wave Inversion in V1-V3", "Delayed RV Depolarization"]
+        },
+        9: {
+            "summary": ["Signs of left ventricular hypertrophy (LVH).", "Increased voltage criteria in precordial leads.", "Left axis deviation and strain pattern noted."],
+            "labels": ["Deep S-wave in V1/V2", "Tall R-wave in V5/V6", "Left Axis Deviation", "Repolarization Abnormalities (Strain)", "Left Atrial Enlargement Pattern"]
+        },
+        10: {
+            "summary": ["Sinus bradycardia with sinus arrhythmia.", "Heart rate is lower than 60 BPM with respiratory variation.", "Normal morphological wave patterns."],
+            "labels": ["Bradycardic RR Interval", "Phasic Variation with Respiration", "Normal P-wave Morphology", "Normal QRS Complex", "Normal QT Interval"]
+        }
+    }
 
     for p_id in range(1, 11):
         np.random.seed(p_id + 350)  # Distinct seed for timing variations
@@ -139,19 +171,19 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
             # Anchor shapes relative to beats
             if idx == 0:
                 anchor_x = mark_1
-                label_text = f"Finding A: Peak Vector Tracking"
+                label_text = patient_findings[p_id]["labels"][0]
             elif idx == 1:
                 anchor_x = mark_1 + t_wave_offset
-                label_text = f"Finding B: Ventricular Repolarization Zone"
+                label_text = patient_findings[p_id]["labels"][1]
             elif idx == 2:
                 anchor_x = mark_2
-                label_text = f"Finding C: Cycle Measurement"
+                label_text = patient_findings[p_id]["labels"][2]
             elif idx == 3:
                 anchor_x = mark_2 + t_wave_offset
-                label_text = f"Finding D: Secondary Repolarization"
+                label_text = patient_findings[p_id]["labels"][3]
             else:
                 anchor_x = mark_1 + int((mark_2 - mark_1)/2)
-                label_text = f"Finding E: Interval Midpoint Analysis"
+                label_text = patient_findings[p_id]["labels"][4]
 
             if shape_type == "rectangle":
                 shapes_list.append(
@@ -191,7 +223,7 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
         # Assemble the full metadata payload
         metadata_payload = {
             "patient_id": f"PT_{p_id:03d}",
-            "clinical_summary": unchanged_clinical_summary,  # Stays exactly identical for all 10 profiles
+            "clinical_summary": patient_findings[p_id]["summary"],
             "shapes_annotations": shapes_list,
         }
 
@@ -202,7 +234,7 @@ def generate_realistic_annotated_patients(duration_sec=5.0, sampling_rate=500):
             json.dump(metadata_payload, f, indent=4)
 
     print(
-        "Successfully generated 10 patients. Each has exactly 5 distinct finding shapes, sharing identical clinical text!"
+        "Successfully generated 10 patients. Each has exactly 5 distinct finding shapes, with unique medical findings per patient."
     )
 
 

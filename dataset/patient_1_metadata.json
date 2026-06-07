@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_001",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Patient presents with signs of early stage atrial fibrillation.",
+        "P-waves show mild inconsistency.",
+        "Ventricular rate is slightly irregular."
     ],
     "shapes_annotations": [
         {
@@ -17,7 +13,7 @@
             "end_x_ms": 1138,
             "min_y_mv": -1.3337292161130203,
             "max_y_mv": 3.1120348375970472,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "Inconsistent P-wave Morphology"
         },
         {
             "type": "circle",
@@ -25,7 +21,7 @@
             "center_x_ms": 1261,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Variable PR Interval"
         },
         {
             "type": "line",
@@ -33,7 +29,7 @@
             "start_x_ms": 1882,
             "end_x_ms": 2082,
             "y_level_mv": -0.8,
-            "label": "Finding C: Cycle Measurement"
+            "label": "Irregular RR Interval"
         },
         {
             "type": "circle",
@@ -41,7 +37,7 @@
             "center_x_ms": 2185,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Slight ST Segment Depression"
         },
         {
             "type": "rectangle",
@@ -50,7 +46,7 @@
             "end_x_ms": 1600,
             "min_y_mv": -1.3337292161130203,
             "max_y_mv": 3.1120348375970472,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Non-specific T-wave changes"
         }
     ]
 }

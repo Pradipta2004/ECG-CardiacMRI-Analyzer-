@@ -1,13 +1,9 @@
 {
     "patient_id": "PT_008",
     "clinical_summary": [
-        "Physiological Screening Profile for Subject Assessment Log.",
-        "ECG tracing confirms normal sinus morphology architecture patterns.",
-        "The target resting heart rate evaluates strictly within healthy limits.",
-        "Global trace amplitudes scaled precisely to reference baseline standard.",
-        "PR intervals and ST segments sit cleanly within expected non-pathological margins.",
-        "Minor biological artifact tracking is consistent with relaxed resting muscle state.",
-        "Impression: Normal standard 12-lead electrocardiogram profile configuration."
+        "Right bundle branch block (RBBB) pattern observed.",
+        "RSR' pattern in lead V1 with widened QRS.",
+        "Delayed right ventricular depolarization."
     ],
     "shapes_annotations": [
         {
@@ -16,7 +12,7 @@
             "center_x_ms": 972,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding A: Peak Vector Tracking"
+            "label": "RSR' Pattern in V1"
         },
         {
             "type": "rectangle",
@@ -25,7 +21,7 @@
             "end_x_ms": 1205,
             "min_y_mv": -1.0452520155247125,
             "max_y_mv": 2.4389213695576624,
-            "label": "Finding B: Ventricular Repolarization Zone"
+            "label": "Slurred S-wave in Lead I and V6"
         },
         {
             "type": "rectangle",
@@ -34,7 +30,7 @@
             "end_x_ms": 1766,
             "min_y_mv": -1.0452520155247125,
             "max_y_mv": 2.4389213695576624,
-            "label": "Finding C: Cycle Measurement"
+            "label": "QRS Duration > 120ms"
         },
         {
             "type": "line",
@@ -42,7 +38,7 @@
             "start_x_ms": 1739,
             "end_x_ms": 1939,
             "y_level_mv": -0.8,
-            "label": "Finding D: Secondary Repolarization"
+            "label": "Secondary T-wave Inversion in V1-V3"
         },
         {
             "type": "circle",
@@ -50,7 +46,7 @@
             "center_x_ms": 1329,
             "center_y_mv": 0.5,
             "radius_ms": 140,
-            "label": "Finding E: Interval Midpoint Analysis"
+            "label": "Delayed RV Depolarization"
         }
     ]
 }
